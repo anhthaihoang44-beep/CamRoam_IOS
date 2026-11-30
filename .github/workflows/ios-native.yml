@@ -1,0 +1,76 @@
+name: Native iOS & Android CI
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'ios-native/**'
+      - 'android-native/**'
+      - 'shared-assets/**'
+      - '.github/workflows/ios-native.yml'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'ios-native/**'
+      - 'android-native/**'
+      - 'shared-assets/**'
+  workflow_dispatch:
+
+jobs:
+  build-ios-native:
+    name: Test & Build Native SwiftUI IPA
+    runs-on: macos-14
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        working-directory: ios-native
+        run: xcodegen generate
+
+      - name: Run Unit Tests
+        working-directory: ios-native
+        run: |
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; sims=[x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name'] and x.get('isAvailable')]; print(sims[0] if sims else '')")
+          if [ -n "$SIM_ID" ]; then
+            DEST="platform=iOS Simulator,id=$SIM_ID"
+          else
+            DEST="platform=iOS Simulator,name=iPhone 15"
+          fi
+          xcodebuild test \
+            -project RoamCam.xcodeproj \
+            -scheme RoamCam \
+            -destination "$DEST" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Unsigned Release App
+        working-directory: ios-native
+        run: |
+          xcodebuild build \
+            -project RoamCam.xcodeproj \
+            -scheme RoamCam \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            EXPANDED_CODE_SIGN_IDENTITY=""
+
+      - name: Package Sideloadly IPA
+        working-directory: ios-native
+        run: |
+          mkdir -p build/Payload
+          cp -r build/Build/Products/Release-iphoneos/RoamCam.app build/Payload/
+          cd build
+          zip -r -9 RoamCam-Native.ipa Payload
+          ls -lh RoamCam-Native.ipa
+
+      - name: Upload Native iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoamCam-iOS-Native
+          path: ios-native/build/RoamCam-Native.ipa
+          retention-days: 14

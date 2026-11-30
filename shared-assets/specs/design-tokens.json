@@ -1,0 +1,45 @@
+{
+  "brand": "RoamCam",
+  "bundleId": "com.camroam.roamcam",
+  "version": "1.0.0",
+  "theme": "Dark Space & Cyber Navy",
+  "colors": {
+    "background": "#080D1A",
+    "surface": "#10192B",
+    "surfaceCard": "#162238",
+    "surfaceLight": "#1E2E4A",
+    "cyan": "#00E5FF",
+    "emerald": "#00F5D4",
+    "neonBlue": "#2979FF",
+    "liveRed": "#FF1744",
+    "liveRedGlow": "#66FF1744",
+    "hotOrange": "#FF6D00",
+    "purpleGlow": "#7C4DFF",
+    "textPrimary": "#F0F6FC",
+    "textSecondary": "#8B949E",
+    "textMuted": "#586069",
+    "borderSubtle": "#1FFFFFFF",
+    "borderGlow": "#4D00E5FF"
+  },
+  "gradients": {
+    "hero": ["#0D1B2A", "#1B263B"],
+    "cyan": ["#00E5FF", "#00B0FF"],
+    "hotBadge": ["#FF3D00", "#FF9100"]
+  },
+  "radii": {
+    "card": 22,
+    "webcamCard": 20,
+    "button": 14,
+    "chip": 20,
+    "hero": 24
+  },
+  "categories": [
+    "All",
+    "Skyline",
+    "Beach",
+    "Traffic",
+    "Historic",
+    "Mountain",
+    "Nature"
+  ]
+}
