@@ -4,7 +4,6 @@ struct RoamView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showEarth3D = false
     @State private var showPassport = false
-    @State private var selectedLandmark: Landmark?
     @State private var openDefaultPanorama = false
 
     var body: some View {
@@ -37,8 +36,8 @@ struct RoamView: View {
                     }
 
                     if let daily = store.dailyDiscovery {
-                        Button {
-                            selectedLandmark = daily
+                        NavigationLink {
+                            Panorama360View(initialLandmark: daily)
                         } label: {
                             GlassCard {
                                 HStack(spacing: 14) {
@@ -119,9 +118,6 @@ struct RoamView: View {
             }
             .navigationDestination(isPresented: $openDefaultPanorama) {
                 Panorama360View(initialLandmark: nil)
-            }
-            .navigationDestination(item: $selectedLandmark) { lm in
-                Panorama360View(initialLandmark: lm)
             }
             .navigationDestination(isPresented: $showEarth3D) {
                 Earth3DView()
