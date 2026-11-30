@@ -19,13 +19,15 @@ on:
 jobs:
   build-ios-native:
     name: Test & Build Native SwiftUI IPA
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Check Xcode & Install XcodeGen
+        run: |
+          xcodebuild -version
+          brew install xcodegen
 
       - name: Generate Xcode Project
         working-directory: ios-native
